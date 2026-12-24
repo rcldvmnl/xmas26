@@ -1,0 +1,11 @@
+{
+  "name": "xmas26",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive 3D ASCII Christmas tree gift with Polaroid memories, 3D wax-sealed envelope, and love letter for iPhone & GitHub Pages.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "assets": "node scripts/generate-assets.mjs"
+  }
+}

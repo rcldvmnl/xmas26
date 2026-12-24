@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Merry Christmas, Bela ✦</title>
+    <meta
+      name="description"
+      content="A glowing 3D ASCII Christmas tree, our favorite memories, and a letter sealed just for Bela."
+    />
+
+    <!-- Private link: keep off search engines -->
+    <meta name="robots" content="noindex, nofollow" />
+
+    <!-- iPhone / iOS Safari web app polish -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Christmas 2026" />
+    <meta name="theme-color" content="#060812" />
+
+    <!-- Open Graph / iMessage / Messenger link preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Merry Christmas, Bela ✦" />
+    <meta
+      property="og:description"
+      content="Tap to unwrap a little glowing Christmas gift made just for you."
+    />
+    <meta property="og:image" content="./assets/og-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Merry Christmas, Bela ✦" />
+    <meta
+      name="twitter:description"
+      content="Tap to unwrap a little glowing Christmas gift made just for you."
+    />
+    <meta name="twitter:image" content="./assets/og-preview.png" />
+
+    <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="./assets/apple-touch-icon.png" />
+
+    <!-- Editorial typography with clean system fallbacks for offline/slow cellular -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="./styles/base.css" />
+    <link rel="stylesheet" href="./styles/prelude.css" />
+    <link rel="stylesheet" href="./styles/tree.css" />
+    <link rel="stylesheet" href="./styles/gallery.css" />
+    <link rel="stylesheet" href="./styles/envelope.css" />
+  </head>
+  <body>
+    <main id="app" class="app" data-act="prelude">
+      <!-- Persistent HiDPI 3D ASCII Tree & Falling Snow Canvas (lives behind all acts) -->
+      <section id="act-tree" class="tree-stage" aria-label="3D ASCII Christmas Tree">
+        <div id="tree-viewport" class="tree-viewport">
+          <canvas id="tree-canvas" class="tree-canvas"></canvas>
+
+          <!-- Monospace HUD matching the reference video -->
+          <div id="tree-hud" class="tree-hud" aria-hidden="true">
+            <div class="hud-top">
+              <span class="hud-timer" id="hud-timer">t 00.00s</span>
+            </div>
+            <div class="hud-bottom">
+              <div class="hud-sign" id="hud-sign">for bela ♥</div>
+              <div class="hud-stats">
+                <span id="hud-rot">rotation 000.00°</span>
+                <span id="hud-lights">lights 0</span>
+              </div>
+              <div class="hud-letters" id="hud-letters">letters 0</div>
+            </div>
+          </div>
+
+          <!-- Interactive hint after tree finishes -->
+          <div id="tree-hint" class="tree-hint" aria-hidden="true">
+            drag to spin · tap for sparkle
+          </div>
+
+          <!-- Glowing transition CTA revealed at T_READY -->
+          <button id="btn-to-gallery" class="cta-pill tree-cta" type="button">
+            <span class="cta-sparkle">✦</span>
+            <span>View Our Memories</span>
+            <span class="cta-sparkle">✦</span>
+          </button>
+        </div>
+
+        <!-- VS Code-style scrolling Python panel (matches reference .mp4) -->
+        <aside id="code-panel" class="code-panel" aria-label="Source code animation">
+          <div class="code-header">
+            <div class="code-tab">
+              <span class="code-tab-dot"></span>
+              <span class="code-filename">christmas_for_bela.py</span>
+            </div>
+            <div class="code-status">
+              <span class="status-dot"></span>
+              <span id="code-fps">running · 60 fps</span>
+            </div>
+          </div>
+          <div id="code-body" class="code-body">
+            <div id="code-lines" class="code-lines"></div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Subtle ambient backdrop scrim when showing gallery / envelope / letter -->
+      <div id="ambient-scrim" class="ambient-scrim" aria-hidden="true"></div>
+
+      <!-- Persistent floating audio toggle (visible after unwrap) -->
+      <button
+        id="audio-toggle"
+        class="audio-toggle"
+        type="button"
+        aria-label="Toggle music"
+        aria-pressed="true"
+      >
+        <span class="audio-icon" aria-hidden="true">♪</span>
+        <span class="audio-eq" aria-hidden="true">
+          <i></i><i></i><i></i>
+        </span>
+      </button>
+
+      <!-- Act 0: Starry Tap-to-Unwrap Prelude -->
+      <section id="act-prelude" class="act act-prelude is-active" aria-label="Open your gift">
+        <canvas id="prelude-burst" class="fx-canvas" aria-hidden="true"></canvas>
+        <div class="prelude-inner">
+          <pre id="prelude-star" class="prelude-star" aria-hidden="true">✦
+· * ·
+· + * # * + ·
+· * ·
+✦</pre>
+          <p class="prelude-kicker" id="prelude-date">December 25, 2026</p>
+          <h1 class="prelude-title">For <span id="prelude-name">Bela</span></h1>
+          <p class="prelude-sub">I made something glowing just for you.</p>
+          <button id="btn-unwrap" class="prelude-btn" type="button">
+            <span>[ tap to open your gift ]</span>
+          </button>
+          <p class="prelude-sound-note">best enjoyed with sound on ♪</p>
+        </div>
+      </section>
+
+      <!-- Act II: Interactive Polaroid Memory Gallery -->
+      <section id="act-gallery" class="act act-gallery" aria-label="Our memories" aria-hidden="true">
+        <header class="gallery-header">
+          <p class="gallery-kicker">OUR MEMORIES</p>
+          <p class="gallery-counter" id="gallery-counter">01 / 06</p>
+        </header>
+
+        <div class="gallery-stage">
+          <div id="polaroid-deck" class="polaroid-deck" role="region" aria-live="polite"></div>
+        </div>
+
+        <footer class="gallery-footer">
+          <div id="gallery-dots" class="gallery-dots" role="tablist" aria-label="Memory cards"></div>
+          <p class="gallery-swipe-hint" id="gallery-hint">swipe to turn memories</p>
+          <div class="gallery-actions">
+            <button id="btn-back-tree" class="ghost-btn" type="button">← Tree</button>
+            <button id="btn-to-envelope" class="cta-pill gallery-cta" type="button">
+              <span>One last thing for you…</span>
+              <span class="cta-envelope">✉</span>
+            </button>
+          </div>
+        </footer>
+      </section>
+
+      <!-- Act III: 3D Crimson Wax-Sealed Envelope -->
+      <section id="act-envelope" class="act act-envelope" aria-label="Christmas envelope" aria-hidden="true">
+        <canvas id="wax-burst" class="fx-canvas" aria-hidden="true"></canvas>
+        <div class="envelope-stage">
+          <p class="envelope-kicker" id="envelope-kicker">A LETTER FOR YOU</p>
+
+          <div id="envelope-tilt" class="envelope-tilt">
+            <button id="envelope-card" class="envelope-card" type="button" aria-label="Tap wax seal to open letter">
+              <div class="envelope-shadow"></div>
+              <div class="envelope-body">
+                <!-- Inner crimson pocket & letter peek -->
+                <div class="envelope-inside"></div>
+                <div class="envelope-letter-peek">
+                  <div class="peek-line"></div>
+                  <div class="peek-line short"></div>
+                </div>
+                <div class="envelope-flap-left"></div>
+                <div class="envelope-flap-right"></div>
+                <div class="envelope-flap-bottom"></div>
+
+                <!-- Gold foil frame accent -->
+                <div class="envelope-foil-border"></div>
+
+                <!-- Vintage holiday airmail stamp -->
+                <div class="envelope-stamp">
+                  <span class="stamp-tree">▲<br />▲▲<br />▮</span>
+                  <span class="stamp-date" id="envelope-stamp-text">DEC 25 · 2026</span>
+                </div>
+
+                <!-- Front addressee label -->
+                <div class="envelope-address">
+                  <span class="address-to" id="envelope-to">For Bela</span>
+                  <span class="address-from" id="envelope-from">Isabela La Sangre</span>
+                </div>
+
+                <!-- 3D Top flap -->
+                <div class="envelope-flap-top">
+                  <div class="flap-top-inner"></div>
+                </div>
+
+                <!-- Glossy 3D Embossed Gold Wax Seal -->
+                <div id="wax-seal" class="wax-seal" aria-hidden="true">
+                  <div class="wax-seal-ring">
+                    <span id="wax-monogram" class="wax-monogram">♥</span>
+                  </div>
+                </div>
+              </div>
+            </button>
+          </div>
+
+          <p id="envelope-prompt" class="envelope-prompt">Tap the seal to open</p>
+        </div>
+      </section>
+
+      <!-- Act IV: Ivory Cotton Stationery Love Letter & Keepsake Dock -->
+      <section id="act-letter" class="act act-letter" aria-label="Love letter" aria-hidden="true">
+        <canvas id="heart-burst" class="fx-canvas" aria-hidden="true"></canvas>
+
+        <div id="letter-scroll" class="letter-scroll">
+          <article id="letter-paper" class="letter-paper">
+            <div class="letter-frame">
+              <div class="letter-ornament" aria-hidden="true">✦ · ❄ · ✦</div>
+              <p class="letter-date" id="letter-heading">Christmas 2026</p>
+              <h2 class="letter-salutation" id="letter-salutation">Merry Christmas, Bela!</h2>
+              <div id="letter-body" class="letter-body"></div>
+
+              <div class="letter-signoff">
+                <p class="letter-closing" id="letter-closing">Always yours,</p>
+                <p class="letter-signature" id="letter-signature">Your Baby</p>
+                <svg class="signature-flourish" viewBox="0 0 220 26" aria-hidden="true">
+                  <path
+                    class="flourish-path"
+                    d="M8,16 C42,6 68,22 108,12 C142,4 176,20 212,11"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                <button id="secret-heart" class="secret-heart" type="button" aria-label="Shower of hearts">
+                  ♥
+                </button>
+                <p class="letter-ps" id="letter-ps"></p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <nav class="keepsake-dock" aria-label="Replay sections">
+          <button id="dock-tree" class="dock-btn" type="button">
+            <span aria-hidden="true">🎄</span>
+            <span>Tree</span>
+          </button>
+          <button id="dock-photos" class="dock-btn" type="button">
+            <span aria-hidden="true">📷</span>
+            <span>Photos</span>
+          </button>
+          <button id="dock-envelope" class="dock-btn" type="button">
+            <span aria-hidden="true">✉</span>
+            <span>Envelope</span>
+          </button>
+        </nav>
+      </section>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Logs & temp
+*.log
+node_modules/
+.superpowers/
+
+# Local verification captures
+.verify/

@@ -1,0 +1,309 @@
+/* ==========================================================================
+   Act I: 3D ASCII Tree Viewport, HUD & Synced Scrolling Code Panel
+   ========================================================================== */
+
+.tree-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-night);
+}
+
+.tree-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: var(--safe-top);
+  overflow: hidden;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app:not([data-act="tree"]):not([data-act="prelude"]) .tree-viewport {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.tree-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.tree-canvas:active {
+  cursor: grabbing;
+}
+
+/* Monospace HUD matching reference video */
+.tree-hud {
+  position: absolute;
+  inset: calc(var(--safe-top) + 12px) 14px 10px 14px;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.app[data-act="tree"] .tree-hud {
+  opacity: 1;
+}
+
+.hud-top {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.hud-timer {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--gold);
+  text-shadow: 0 0 10px rgba(255, 196, 90, 0.45);
+}
+
+.hud-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+.hud-sign {
+  color: var(--hud-sign);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.hud-stats {
+  display: flex;
+  gap: 14px;
+  color: var(--hud-dim);
+}
+
+.hud-letters {
+  color: var(--hud-dim);
+}
+
+/* Subtle interactive hint */
+.tree-hint {
+  position: absolute;
+  bottom: 108px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: rgba(244, 241, 234, 0.48);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.tree-hint.is-visible {
+  opacity: 1;
+}
+
+/* Glowing Memories CTA tucked cleanly on bottom-right opposite the HUD */
+.tree-cta {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  padding: 10px 15px;
+  font-size: 11.5px;
+  transform: translateY(14px) scale(0.95);
+  z-index: 10;
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app[data-act="tree"] .tree-cta.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  animation: cta-breathe 2.8s ease-in-out infinite;
+}
+
+@keyframes cta-breathe {
+  0%,
+  100% {
+    box-shadow:
+      0 10px 28px rgba(0, 0, 0, 0.5),
+      0 0 18px rgba(255, 196, 90, 0.18),
+      inset 0 1px 0 rgba(255, 240, 200, 0.25);
+  }
+  50% {
+    box-shadow:
+      0 10px 32px rgba(0, 0, 0, 0.55),
+      0 0 30px rgba(255, 196, 90, 0.42),
+      inset 0 1px 0 rgba(255, 240, 200, 0.4);
+  }
+}
+
+/* VS Code-style scrolling Python code panel (exact feel of the video) */
+.code-panel {
+  position: relative;
+  flex: 0 0 28%;
+  min-height: 175px;
+  max-height: 245px;
+  width: 100%;
+  background: var(--bg-code);
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  padding-bottom: var(--safe-bottom);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition:
+    flex-basis 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    min-height 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    max-height 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s ease,
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.code-panel.is-hidden {
+  display: none;
+}
+
+.code-panel.is-collapsed,
+.app:not([data-act="tree"]):not([data-act="prelude"]) .code-panel {
+  flex-basis: 0%;
+  min-height: 0;
+  max-height: 0;
+  opacity: 0;
+  border-top-color: transparent;
+  padding-bottom: 0;
+  pointer-events: none;
+}
+
+.code-header {
+  flex: 0 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  background: var(--bg-code-header);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 10.5px;
+}
+
+.code-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #cdd6f4;
+}
+
+.code-tab-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5b8af5;
+}
+
+.code-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #f3c669;
+  font-size: 10px;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 8px rgba(62, 196, 119, 0.8);
+  animation: pulse-dot 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.code-body {
+  position: relative;
+  flex: 1 1 auto;
+  overflow: hidden;
+  padding: 6px 0;
+  mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+}
+
+.code-lines {
+  will-change: transform;
+  transition: transform 0.25s linear;
+}
+
+.code-line {
+  display: flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 10px;
+  font-size: 10.2px;
+  line-height: 18px;
+  white-space: pre;
+  overflow: hidden;
+  color: #cfd6e8;
+}
+
+.code-line.is-active {
+  background: rgba(105, 134, 214, 0.14);
+  border-left: 2px solid var(--gold);
+  padding-left: 8px;
+}
+
+.code-line .ln {
+  flex: 0 0 28px;
+  color: #4f586e;
+  user-select: none;
+}
+
+.code-line .src {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Syntax colors matching dark editor palette from video */
+.tok-cmt {
+  color: #67728b;
+  font-style: italic;
+}
+.tok-kw {
+  color: #c792ea;
+}
+.tok-str {
+  color: #9ccc65;
+}
+.tok-num {
+  color: #f78c6c;
+}
+.tok-bool {
+  color: #ffcb6b;
+}
