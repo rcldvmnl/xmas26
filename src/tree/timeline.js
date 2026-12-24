@@ -51,16 +51,15 @@ export function beatPulseAt(t) {
 
 // Maps animation time `t` to the active line in the bottom scrolling Python code panel
 export function getCodeScrollLine(t) {
-  if (t < 1.4) return Math.min(18, Math.floor(4 + t * 10));
-  if (t < 5.8) return Math.floor(20 + ((t - 1.4) / 4.4) * 30);
-  if (t < 7.6) return Math.floor(50 + ((t - 5.8) / 1.8) * 16);
-  if (t < 8.8) return Math.floor(66 + ((t - 7.6) / 1.2) * 12);
-  if (t < 10.6) return Math.floor(78 + ((t - 8.8) / 1.8) * 14);
-  if (t < 11.4) return Math.floor(92 + ((t - 10.6) / 0.8) * 10);
-  if (t < 15.2) return Math.floor(102 + ((t - 11.4) / 3.8) * 16);
-  if (t < 18.8) return Math.floor(118 + ((t - 15.2) / 3.6) * 20);
-  // Gentle looping scroll after tree finishes
-  return Math.floor(134 + (((t - 18.8) * 0.6) % 10));
+  if (t < 1.4) return Math.min(16, Math.floor(3 + t * 9));
+  if (t < 5.8) return Math.floor(18 + ((t - 1.4) / 4.4) * 26);
+  if (t < 7.6) return Math.floor(44 + ((t - 5.8) / 1.8) * 14);
+  if (t < 8.8) return Math.floor(58 + ((t - 7.6) / 1.2) * 10);
+  if (t < 10.6) return Math.floor(68 + ((t - 8.8) / 1.8) * 12);
+  if (t < 11.4) return Math.floor(80 + ((t - 10.6) / 0.8) * 8);
+  if (t < 15.2) return Math.floor(88 + ((t - 11.4) / 3.8) * 14);
+  if (t < 18.8) return Math.floor(102 + ((t - 15.2) / 3.6) * 14);
+  return Math.floor(110 + (((t - 18.8) * 0.5) % 8));
 }
 
 export function getPhaseLabel(t) {

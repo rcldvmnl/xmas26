@@ -27,18 +27,22 @@ export function createEnvelope({
   let opening = false;
   let openTimer = null;
 
-  // Subtle interactive 3D tilt when user glides a finger near the envelope
+  // Subtle interactive 3D tilt + directional soft shadow shift
   function handleMove(e) {
     if (opening) return;
     const rect = tiltEl.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
     const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
-    tiltEl.style.transform = `perspective(950px) rotateY(${nx * 8}deg) rotateX(${-ny * 6}deg)`;
+    tiltEl.style.transform = `perspective(950px) rotateY(${nx * 9}deg) rotateX(${-ny * 7}deg)`;
+    cardEl.style.setProperty("--sh-x", `${-nx * 14}px`);
+    cardEl.style.setProperty("--sh-y", `${16 - ny * 8}px`);
   }
 
   function handleLeave() {
     if (opening) return;
     tiltEl.style.transform = "";
+    cardEl.style.setProperty("--sh-x", "0px");
+    cardEl.style.setProperty("--sh-y", "14px");
   }
 
   function handleOpen() {

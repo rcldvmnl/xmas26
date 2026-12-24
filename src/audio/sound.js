@@ -407,6 +407,34 @@ export function createSoundEngine(audioConfig = {}) {
     playNoiseBurst({ freq: 1100, Q: 0.9, dur: 0.34, gain: 0.085 });
   }
 
+  function playSnowWind() {
+    if (!enableSfx || muted) return;
+    const c = ensureContext();
+    if (!c) return;
+    playNoiseBurst({ freq: 1800, Q: 0.55, type: "bandpass", dur: 0.95, gain: 0.095 });
+    [1567.98, 2093.0, 2349.32, 1975.53].forEach((hz, i) => {
+      playBell(hz, c.currentTime + i * 0.14, 0.8, 0.055, masterGain);
+    });
+  }
+
+  function playSupernova() {
+    if (!enableSfx || muted) return;
+    const c = ensureContext();
+    if (!c) return;
+    [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093.0].forEach((hz, i) => {
+      playBell(hz, c.currentTime + i * 0.04, 2.2, 0.16, masterGain);
+    });
+    playNoiseBurst({ freq: 4800, Q: 0.7, type: "highpass", dur: 0.42, gain: 0.08 });
+  }
+
+  function playHeartPop() {
+    if (!enableSfx || muted) return;
+    const c = ensureContext();
+    if (!c) return;
+    playBell(987.77, c.currentTime, 0.45, 0.15, masterGain);
+    playBell(1318.51, c.currentTime + 0.055, 0.65, 0.16, masterGain);
+  }
+
   function destroy() {
     if (loopTimer) clearTimeout(loopTimer);
     if (mp3El) {
@@ -438,6 +466,9 @@ export function createSoundEngine(audioConfig = {}) {
     playCardSwipe,
     playWaxBreak,
     playPaperOpen,
+    playSnowWind,
+    playSupernova,
+    playHeartPop,
     destroy,
   };
 }

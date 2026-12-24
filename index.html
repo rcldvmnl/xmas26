@@ -79,16 +79,46 @@
             </div>
           </div>
 
-          <!-- Interactive hint after tree finishes -->
-          <div id="tree-hint" class="tree-hint" aria-hidden="true">
-            drag to spin · tap for sparkle
+          <!-- Sleek translucent interactive FX pills (Snow Flurry & Wish Supernova) -->
+          <div id="tree-fx-bar" class="tree-fx-bar" aria-label="Interactive tree effects">
+            <button id="btn-blizzard" class="fx-pill" type="button" aria-label="Snow flurry">
+              <span aria-hidden="true">❄</span>
+            </button>
+            <button id="btn-wish" class="fx-pill" type="button" aria-label="Make a wish">
+              <span aria-hidden="true">✦</span>
+            </button>
           </div>
 
-          <!-- Glowing transition CTA revealed at T_READY -->
-          <button id="btn-to-gallery" class="cta-pill tree-cta" type="button">
-            <span class="cta-sparkle">✦</span>
-            <span>View Our Memories</span>
-            <span class="cta-sparkle">✦</span>
+          <!-- Delicate whisper toast on Wish Supernova -->
+          <div id="wish-toast" class="wish-toast" role="status" aria-live="polite">
+            wish made for bela ♥
+          </div>
+
+          <!-- Interactive hint after tree finishes -->
+          <div id="tree-hint" class="tree-hint" aria-hidden="true">
+            drag to orbit · hold to wish
+          </div>
+
+          <!-- Minimal Mini-Polaroid Action Card revealed at T_READY -->
+          <button id="btn-to-gallery" class="mem-card" type="button" aria-label="View memories">
+            <span class="cta-corner tl" aria-hidden="true"></span>
+            <span class="cta-corner tr" aria-hidden="true"></span>
+            <span class="cta-corner bl" aria-hidden="true"></span>
+            <span class="cta-corner br" aria-hidden="true"></span>
+            <span class="mem-sheen" aria-hidden="true"></span>
+
+            <span class="mini-stack" aria-hidden="true">
+              <span class="mini-polaroid back"><img id="mem-thumb-2" src="./assets/photos/memory-2.jpg" alt="" /></span>
+              <span class="mini-polaroid front"><img id="mem-thumb-1" src="./assets/photos/memory-1.jpg" alt="" /></span>
+            </span>
+
+            <span class="mem-label">memories</span>
+
+            <span class="mem-arrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 3 11 8 6 13"></polyline>
+              </svg>
+            </span>
           </button>
         </div>
 
@@ -127,27 +157,78 @@
         </span>
       </button>
 
-      <!-- Act 0: Starry Tap-to-Unwrap Prelude -->
+      <!-- Act 0: Authentic ASCII Python Terminal Launch Prelude -->
       <section id="act-prelude" class="act act-prelude is-active" aria-label="Open your gift">
         <canvas id="prelude-burst" class="fx-canvas" aria-hidden="true"></canvas>
-        <div class="prelude-inner">
-          <pre id="prelude-star" class="prelude-star" aria-hidden="true">✦
-· * ·
-· + * # * + ·
-· * ·
-✦</pre>
-          <p class="prelude-kicker" id="prelude-date">December 25, 2026</p>
-          <h1 class="prelude-title">For <span id="prelude-name">Bela</span></h1>
-          <p class="prelude-sub">I made something glowing just for you.</p>
-          <button id="btn-unwrap" class="prelude-btn" type="button">
-            <span>[ tap to open your gift ]</span>
-          </button>
-          <p class="prelude-sound-note">best enjoyed with sound on ♪</p>
+
+        <div class="term-window" role="dialog" aria-labelledby="term-title">
+          <header class="term-bar">
+            <div class="term-dots" aria-hidden="true">
+              <span class="dot-red"></span>
+              <span class="dot-gold"></span>
+              <span class="dot-green"></span>
+            </div>
+            <span class="term-filename" id="term-title">christmas_for_bela.py</span>
+            <span class="term-date" id="prelude-date">2026-12-25</span>
+          </header>
+
+          <div class="term-body">
+            <div class="term-ascii-box" aria-hidden="true">
+              <pre id="prelude-star" class="term-ascii"><span class="a-star">@</span>
+<span class="a-star">/|\</span>
+<span class="a-pine">^</span><span class="a-light l1">*</span><span class="a-pine-hi">#</span><span class="a-pine">^</span>
+<span class="a-pine">/</span><span class="a-red">o</span><span class="a-pine-hi">%</span><span class="a-pine">&amp;</span><span class="a-gold">~</span><span class="a-pine">\</span>
+<span class="a-pine">^</span><span class="a-pine-hi">W</span><span class="a-gold">=</span><span class="a-light l2">*</span><span class="a-pine-hi">X</span><span class="a-red">O</span><span class="a-pine">^</span>
+<span class="a-pine">/</span><span class="a-light l3">*</span><span class="a-pine-hi">&amp;</span><span class="a-pine">X</span><span class="a-gold">=</span><span class="a-pine-hi">W</span><span class="a-pine">%</span><span class="a-light l4">*</span><span class="a-pine">\</span>
+<span class="a-pine">^</span><span class="a-red">O</span><span class="a-pine-hi">%</span><span class="a-gold">~</span><span class="a-pine">X</span><span class="a-light l5">*</span><span class="a-pine-hi">&amp;</span><span class="a-pine">v</span><span class="a-red">o</span><span class="a-pine">^</span>
+<span class="a-pine">/</span><span class="a-pine-hi">W</span><span class="a-light l6">*</span><span class="a-pine">X</span><span class="a-pine-hi">#</span><span class="a-pine">&amp;</span><span class="a-gold">=</span><span class="a-red">O</span><span class="a-pine-hi">%</span><span class="a-pine">W</span><span class="a-light l1">*</span><span class="a-pine">\</span>
+<span class="a-pine">^</span><span class="a-gold">~</span><span class="a-pine-hi">#</span><span class="a-red">o</span><span class="a-pine">%</span><span class="a-light l2">*</span><span class="a-pine-hi">W</span><span class="a-pine">X</span><span class="a-gold">=</span><span class="a-pine-hi">&amp;</span><span class="a-pine">%</span><span class="a-red">O</span><span class="a-pine">^</span>
+<span class="a-gift-r">[+]</span>  <span class="a-trunk">|||</span>  <span class="a-gift-g">[+]</span>
+<span class="a-gift-r">####</span> <span class="a-gift-b">[+]</span> <span class="a-gift-g">####</span></pre>
+            </div>
+
+            <div class="term-rule" aria-hidden="true"></div>
+
+            <dl class="term-meta">
+              <div class="term-row">
+                <dt>for</dt>
+                <dd><span id="prelude-name">Bela</span> <span class="meta-full" id="prelude-fullname">(Isabela La Sangre)</span></dd>
+              </div>
+              <div class="term-row">
+                <dt>event</dt>
+                <dd>Christmas 2026</dd>
+              </div>
+              <div class="term-row">
+                <dt>sound</dt>
+                <dd class="term-sound">
+                  <svg class="term-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                  </svg>
+                  <span>turn volume up</span>
+                </dd>
+              </div>
+            </dl>
+
+            <button id="btn-unwrap" class="term-run" type="button">
+              <span class="run-cmd"><span class="run-prompt">$</span> python tree.py<span class="term-cursor" aria-hidden="true"></span></span>
+              <span class="run-key">
+                <span>RUN</span>
+                <svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor" aria-hidden="true">
+                  <polygon points="4,2 14,8 4,14"></polygon>
+                </svg>
+              </span>
+            </button>
+
+            <div id="term-boot" class="term-boot" aria-live="polite"></div>
+          </div>
         </div>
       </section>
 
       <!-- Act II: Interactive Polaroid Memory Gallery -->
       <section id="act-gallery" class="act act-gallery" aria-label="Our memories" aria-hidden="true">
+        <canvas id="gallery-burst" class="fx-canvas" aria-hidden="true"></canvas>
         <header class="gallery-header">
           <p class="gallery-kicker">OUR MEMORIES</p>
           <p class="gallery-counter" id="gallery-counter">01 / 06</p>
@@ -162,9 +243,14 @@
           <p class="gallery-swipe-hint" id="gallery-hint">swipe to turn memories</p>
           <div class="gallery-actions">
             <button id="btn-back-tree" class="ghost-btn" type="button">← Tree</button>
-            <button id="btn-to-envelope" class="cta-pill gallery-cta" type="button">
-              <span>One last thing for you…</span>
-              <span class="cta-envelope">✉</span>
+            <button id="btn-to-envelope" class="letter-card-btn" type="button" aria-label="Open letter">
+              <span class="mini-wax" aria-hidden="true">♥</span>
+              <span class="letter-btn-title">letter</span>
+              <span class="mem-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 3 11 8 6 13"></polyline>
+                </svg>
+              </span>
             </button>
           </div>
         </footer>

@@ -1,5 +1,10 @@
+import { burstAsciiParticles } from "./particles.js";
+
 // ============================================================================
-//  Act II: Swipeable Polaroid Memory Deck with "ASCII-to-Color" Develop Reveal
+//  Act II: Swipeable Polaroid Memory Deck
+//  - "ASCII-to-Color" film develop reveal
+//  - Translucent holographic glossy sheen tracking touch tilt
+//  - Double-tap to love any photo with heart burst & stamped badge
 // ============================================================================
 
 const ASCII_MATRIX = [
@@ -21,17 +26,21 @@ export function createGallery({
   counterEl,
   hintEl,
   nextBtnEl,
+  burstCanvas,
   onSwipe,
+  onLove,
 }) {
   let index = 0;
   let cards = [];
   let dots = [];
+  let loved = new Set();
   let preloaded = false;
   let dragStartX = 0;
   let dragDeltaX = 0;
   let dragging = false;
+  let lastTapTime = 0;
 
-  const restingTilt = [-2.4, 2.0, -1.5, 2.6, -1.2];
+  const restingTilt = [-2.4, 2.0, -1.5, 2.6, -1.2, 1.8];
 
   function preload() {
     if (preloaded) return;
@@ -40,6 +49,26 @@ export function createGallery({
       const img = new Image();
       img.decoding = "async";
       img.src = photo.src;
+    }
+  }
+
+  function loveCard(card, i, x, y) {
+    loved.add(i);
+    card.classList.add("is-loved");
+    if (onLove) onLove(i);
+    if (burstCanvas) {
+      burstAsciiParticles(burstCanvas, {
+        x,
+        y,
+        count: 26,
+        glyphs: ["♥", "✦", "*", "+", "♡"],
+        colors: ["#ff4d6d", "#ffc45a", "#ff8fa3", "#ffe6a6", "#ffffff"],
+        speedMin: 70,
+        speedMax: 220,
+        gravity: 160,
+        duration: 1050,
+        fontSize: 18,
+      });
     }
   }
 
@@ -54,7 +83,7 @@ export function createGallery({
       card.className = "polaroid";
       card.dataset.index = String(i);
       card.setAttribute("role", "group");
-      card.setAttribute("aria-label", `Memory ${i + 1} of ${photos.length}: ${photo.title}`);
+      card.setAttribute("aria-label", `Memory ${i + 1} of ${photos.length}`);
 
       const tilt = restingTilt[i % restingTilt.length];
       card.style.setProperty("--tilt", `${tilt}deg`);
@@ -65,23 +94,17 @@ export function createGallery({
             <img
               class="polaroid-img"
               src="${photo.src}"
-              alt="${photo.title || `Memory ${i + 1}`}"
+              alt="Memory ${i + 1}"
               draggable="false"
               style="object-position: ${photo.focalPoint || "50% 50%"}"
             />
+            <div class="polaroid-sheen" aria-hidden="true"></div>
             <div class="polaroid-ascii-veil" aria-hidden="true">${ASCII_MATRIX}</div>
-          </div>
-          <div class="polaroid-meta">
-            <div class="polaroid-head">
-              <span class="polaroid-title">${photo.title || ""}</span>
-              <span class="polaroid-date">${photo.date || ""}</span>
-            </div>
-            <p class="polaroid-caption">${photo.caption || ""}</p>
+            <div class="polaroid-love-badge" aria-hidden="true">♥</div>
           </div>
         </div>
       `;
 
-      // Wire drag/swipe physics on each card
       card.addEventListener("pointerdown", (e) => {
         if (i !== index) return;
         dragging = true;
@@ -95,6 +118,8 @@ export function createGallery({
         if (!dragging || i !== index) return;
         dragDeltaX = e.clientX - dragStartX;
         const rot = dragDeltaX * 0.045;
+        const sheenShift = Math.max(-45, Math.min(45, dragDeltaX * 0.35));
+        card.style.setProperty("--sheen-x", `${50 + sheenShift}%`);
         card.style.transform = `translate3d(${dragDeltaX}px, ${Math.abs(dragDeltaX) * 0.06}px, 0) rotate(${rot}deg)`;
       });
 
@@ -103,19 +128,27 @@ export function createGallery({
         dragging = false;
         card.classList.remove("is-dragging");
         card.style.transform = "";
+        card.style.setProperty("--sheen-x", "50%");
 
         if (dragDeltaX < -65 && index < photos.length - 1) {
-          goTo(index + 1, "left");
+          goTo(index + 1);
         } else if (dragDeltaX > 65 && index > 0) {
-          goTo(index - 1, "right");
+          goTo(index - 1);
         } else if (Math.abs(dragDeltaX) < 8) {
-          // Gentle tap left/right edge navigation
-          const rect = deckEl.getBoundingClientRect();
-          const relX = e.clientX - rect.left;
-          if (relX > rect.width * 0.58 && index < photos.length - 1) {
-            goTo(index + 1, "left");
-          } else if (relX < rect.width * 0.42 && index > 0) {
-            goTo(index - 1, "right");
+          const now = performance.now();
+          if (now - lastTapTime < 280) {
+            // Double-tap anywhere on photo to love it!
+            lastTapTime = 0;
+            loveCard(card, i, e.clientX, e.clientY);
+          } else {
+            lastTapTime = now;
+            const rect = deckEl.getBoundingClientRect();
+            const relX = e.clientX - rect.left;
+            if (relX > rect.width * 0.62 && index < photos.length - 1) {
+              goTo(index + 1);
+            } else if (relX < rect.width * 0.38 && index > 0) {
+              goTo(index - 1);
+            }
           }
         }
         dragDeltaX = 0;
@@ -142,7 +175,6 @@ export function createGallery({
 
   function triggerDevelop(card) {
     card.classList.remove("is-developed");
-    // Force reflow so ASCII-to-color reveal replays crisply when arriving on top
     void card.offsetWidth;
     requestAnimationFrame(() => {
       card.classList.add("is-developed");
@@ -153,6 +185,7 @@ export function createGallery({
     cards.forEach((card, i) => {
       const rel = i - index;
       card.classList.remove("is-active", "is-prev", "is-next", "is-far", "is-hidden");
+      card.classList.toggle("is-loved", loved.has(i));
 
       if (rel === 0) {
         card.classList.add("is-active");
@@ -186,8 +219,8 @@ export function createGallery({
     nextBtnEl.classList.toggle("is-highlighted", isLast);
     if (hintEl) {
       hintEl.textContent = isLast
-        ? "ready for your letter?"
-        : "swipe or tap edges to turn";
+        ? "double-tap to love · ready for your letter?"
+        : "swipe to turn · double-tap to love";
     }
   }
 

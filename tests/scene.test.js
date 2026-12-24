@@ -37,7 +37,7 @@ describe("ASCII scene rasterizer", () => {
 
   it("renders banner message characters after T_MSG", () => {
     scene.render(19.0, 0);
-    const row = GRID_ROWS - 7;
+    const row = GRID_ROWS - 14;
     let line = "";
     for (let x = 0; x < GRID_COLS; x++) {
       const code = scene.chars[row * GRID_COLS + x];

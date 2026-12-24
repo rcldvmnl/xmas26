@@ -29,8 +29,25 @@ const acts = {
 
 document.title = `Merry Christmas, ${CONFIG.recipientName} ✦`;
 document.getElementById("prelude-name").textContent = CONFIG.recipientName;
-document.getElementById("prelude-date").textContent = CONFIG.dateLabel;
+const preludeFullEl = document.getElementById("prelude-fullname");
+if (preludeFullEl && CONFIG.fullName) {
+  preludeFullEl.textContent = `(${CONFIG.fullName})`;
+}
+document.getElementById("prelude-date").textContent = "2026-12-25";
 document.getElementById("hud-sign").textContent = `for ${CONFIG.recipientName.toLowerCase()} ♥`;
+
+// Populate live miniature Polaroid previews inside the Tree CTA card
+const memThumb1 = document.getElementById("mem-thumb-1");
+const memThumb2 = document.getElementById("mem-thumb-2");
+if (memThumb1 && CONFIG.photos[0]) {
+  memThumb1.src = CONFIG.photos[0].src;
+  memThumb1.style.objectPosition = CONFIG.photos[0].focalPoint || "50% 50%";
+}
+if (memThumb2 && (CONFIG.photos[1] || CONFIG.photos[0])) {
+  const p = CONFIG.photos[1] || CONFIG.photos[0];
+  memThumb2.src = p.src;
+  memThumb2.style.objectPosition = p.focalPoint || "50% 50%";
+}
 
 // Elements
 const hudTimer = document.getElementById("hud-timer");
@@ -38,6 +55,10 @@ const hudRot = document.getElementById("hud-rot");
 const hudLights = document.getElementById("hud-lights");
 const hudLetters = document.getElementById("hud-letters");
 const treeHint = document.getElementById("tree-hint");
+const treeFxBar = document.getElementById("tree-fx-bar");
+const wishToast = document.getElementById("wish-toast");
+const btnBlizzard = document.getElementById("btn-blizzard");
+const btnWish = document.getElementById("btn-wish");
 const btnToGallery = document.getElementById("btn-to-gallery");
 const btnUnwrap = document.getElementById("btn-unwrap");
 const btnBackTree = document.getElementById("btn-back-tree");
@@ -45,15 +66,39 @@ const btnToEnvelope = document.getElementById("btn-to-envelope");
 const audioToggle = document.getElementById("audio-toggle");
 const preludeStar = document.getElementById("prelude-star");
 const preludeBurst = document.getElementById("prelude-burst");
+const termBoot = document.getElementById("term-boot");
 const codeFps = document.getElementById("code-fps");
 
 // Initialize core engines
 const sound = createSoundEngine(CONFIG.audio);
 const scene = createScene({ bannerMessage: CONFIG.bannerMessage });
+let wishTimer = null;
+function showWishToast(msg) {
+  if (!wishToast) return;
+  wishToast.textContent = msg;
+  wishToast.classList.add("is-visible");
+  if (wishTimer) clearTimeout(wishTimer);
+  wishTimer = setTimeout(() => wishToast.classList.remove("is-visible"), 2600);
+}
+
 const renderer = createTreeRenderer(document.getElementById("tree-canvas"), scene, {
+  recipientName: CONFIG.recipientName,
   onTapSparkle() {
     if (currentAct === "tree") {
       sound.playSparkle();
+    }
+  },
+  onSupernova() {
+    if (currentAct === "tree") {
+      sound.playSupernova();
+      showWishToast(`wish made for ${CONFIG.recipientName.toLowerCase()} ♥`);
+    }
+  },
+  onNameCelebrate() {
+    if (currentAct === "tree") {
+      sound.playHeartPop();
+      sound.playStarBurst();
+      showWishToast(`merry christmas, ${CONFIG.recipientName.toLowerCase()} ♥`);
     }
   },
 });
@@ -70,7 +115,9 @@ const gallery = createGallery({
   counterEl: document.getElementById("gallery-counter"),
   hintEl: document.getElementById("gallery-hint"),
   nextBtnEl: btnToEnvelope,
+  burstCanvas: document.getElementById("gallery-burst"),
   onSwipe: () => sound.playCardSwipe(),
+  onLove: () => sound.playHeartPop(),
 });
 
 const envelope = createEnvelope({
@@ -173,11 +220,14 @@ function setAct(nextAct) {
   codePanel.setVisible(nextAct === "tree" && CONFIG.showCodePanel);
 
   if (nextAct === "tree") {
-    btnToGallery.classList.toggle("is-visible", treeTime >= T_READY);
-    treeHint.classList.toggle("is-visible", treeTime >= T_READY);
+    const show = treeTime >= T_READY;
+    btnToGallery.classList.toggle("is-visible", show);
+    treeHint.classList.toggle("is-visible", show);
+    treeFxBar?.classList.toggle("is-visible", show);
   } else {
     btnToGallery.classList.remove("is-visible");
     treeHint.classList.remove("is-visible");
+    treeFxBar?.classList.remove("is-visible");
   }
 
   if (nextAct === "gallery") {
@@ -193,30 +243,45 @@ function setAct(nextAct) {
 //  User Interactions
 // ============================================================================
 let unwrapping = false;
+function appendBootLine(text, ok = false) {
+  if (!termBoot) return;
+  const line = document.createElement("div");
+  line.className = "boot-line";
+  line.innerHTML = ok
+    ? `&gt; ${text} <span class="boot-ok">ok</span>`
+    : `&gt; ${text}`;
+  termBoot.appendChild(line);
+}
+
 function unwrapGift() {
   if (unwrapping) return;
   unwrapping = true;
+  btnUnwrap.disabled = true;
 
   // Unlock iOS Safari AudioContext synchronously inside the tap gesture
   sound.unlockAndStart();
   sound.playUnwrapChime();
 
-  // Burst golden ASCII stars from the prelude emblem
+  // Authentic terminal boot feedback as the star bursts into sparks
+  if (termBoot) termBoot.innerHTML = "";
+  appendBootLine(`loading ${CONFIG.photos.length} memories ...`, true);
+  setTimeout(() => appendBootLine("syncing song @ 00:39.4 ...", true), 120);
+  setTimeout(() => appendBootLine("starting tree_3d @ 60 fps ..."), 240);
+
   const starRect = preludeStar.getBoundingClientRect();
   burstAsciiParticles(preludeBurst, {
     x: starRect.left + starRect.width * 0.5,
-    y: starRect.top + starRect.height * 0.5,
+    y: starRect.top + 26,
     count: 42,
     glyphs: ["✦", "*", "+", "·", "✧"],
     colors: ["#ffc45a", "#ffe6a6", "#ffffff", "#f6bd60"],
     speedMin: 100,
-    speedMax: 320,
+    speedMax: 300,
     gravity: 160,
-    duration: 1100,
-    fontSize: 16,
+    duration: 1050,
+    fontSize: 15,
   });
 
-  acts.prelude.classList.add("is-bursting");
   // Preload photos silently while Act I runs so Act II is instant
   gallery.preload();
 
@@ -227,8 +292,12 @@ function unwrapGift() {
   renderer.resetYaw();
 
   setTimeout(() => {
-    setAct("tree");
+    acts.prelude.classList.add("is-bursting");
   }, 360);
+
+  setTimeout(() => {
+    setAct("tree");
+  }, 560);
 }
 
 btnUnwrap.addEventListener("click", unwrapGift);
@@ -244,6 +313,17 @@ btnToGallery.addEventListener("click", () => {
 
 btnBackTree.addEventListener("click", () => {
   setAct("tree");
+});
+
+btnBlizzard?.addEventListener("click", () => {
+  scene.triggerBlizzard(treeTime);
+  sound.playSnowWind();
+});
+
+btnWish?.addEventListener("click", () => {
+  scene.triggerSupernova(treeTime);
+  sound.playSupernova();
+  showWishToast(`wish made for ${CONFIG.recipientName.toLowerCase()} ♥`);
 });
 
 btnToEnvelope.addEventListener("click", () => {
@@ -329,7 +409,15 @@ function tick(now) {
       ctaShown = true;
       btnToGallery.classList.add("is-visible");
       treeHint.classList.add("is-visible");
+      treeFxBar?.classList.add("is-visible");
     }
+  }
+
+  // Subtle beat-synced scale pulse on the music pill during the 150 BPM chorus
+  if (audioToggle && beatPulse > 0.05) {
+    audioToggle.style.transform = `scale(${(1 + beatPulse * 0.075).toFixed(3)})`;
+  } else if (audioToggle && audioToggle.style.transform) {
+    audioToggle.style.transform = "";
   }
 
   requestAnimationFrame(tick);

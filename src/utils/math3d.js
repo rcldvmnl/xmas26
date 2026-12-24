@@ -9,7 +9,7 @@ export const CAM_DIST = 3.52;
 export const CAM_ELEV = 0.08;
 export const FOV = 49.0;
 export const GRID_COLS = 88;
-export const GRID_ROWS = 74;
+export const GRID_ROWS = 90;
 export const CELL_ASPECT = 1.57; // matches 14×22 Retina glyph aspect
 
 export function clamp(x, min, max) {
@@ -44,7 +44,7 @@ export function fibSphere(n) {
   return out;
 }
 
-// Perspective camera projection tuned so star, tree, gifts, and banner frame cleanly
+// Perspective camera projection tuned for seamless 88x90 full-bleed portrait viewport
 export function projectPoint(
   x,
   y,
@@ -54,12 +54,12 @@ export function projectPoint(
   aspect = CELL_ASPECT
 ) {
   const depth = CAM_DIST - z;
-  const f = (rows * 0.45) / Math.tan(((FOV * Math.PI) / 180) * 0.5);
+  const f = (rows * 0.365) / Math.tan(((FOV * Math.PI) / 180) * 0.5);
   const inv = depth > 0.2 ? f / depth : f / 0.2;
-  const py = y - 0.02; // lifts presents cleanly above the banner band
+  const py = y - 0.02;
   return {
     x: cols * 0.5 + x * inv * aspect,
-    y: rows * 0.415 - py * inv,
+    y: rows * 0.39 - py * inv,
     depth,
     scale: inv,
   };
