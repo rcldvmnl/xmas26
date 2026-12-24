@@ -1,0 +1,294 @@
+:root {
+  --bg-void: #04060e;
+  --bg-scene: #060812;
+  --panel-bg: rgba(10, 14, 28, 0.86);
+  --panel-border: rgba(255, 200, 87, 0.22);
+  --text-main: #edf2fb;
+  --text-muted: #9aa7c0;
+  --gold: #ffc857;
+  --crimson: #ff5258;
+  --emerald: #47d47c;
+  --mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-void);
+  color: var(--text-main);
+  font-family: var(--mono);
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+}
+
+.studio-shell {
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 38% 35%, rgba(255, 198, 92, 0.055), transparent 48%),
+    radial-gradient(circle at 50% 50%, #0a0f22 0%, #04060e 78%);
+}
+
+/* Mobile-first: pure full-bleed 9:16 screen for clean phone recording */
+.story-frame {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  background: var(--bg-scene);
+  overflow: hidden;
+}
+
+#tree-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: grab;
+  touch-action: none;
+}
+
+#tree-canvas:active {
+  cursor: grabbing;
+}
+
+/* External studio rail hidden on phone widths */
+.studio-bar {
+  display: none;
+}
+
+/* Desktop Story Studio Layout: centered 9:16 canvas + external control rail */
+@media (min-width: 720px) {
+  .studio-shell {
+    gap: 28px;
+    padding: 24px;
+  }
+
+  .story-frame {
+    width: auto;
+    height: min(92vh, 920px);
+    aspect-ratio: 9 / 16;
+    border-radius: 22px;
+    box-shadow:
+      0 0 0 1px rgba(255, 200, 87, 0.24),
+      0 26px 80px rgba(0, 0, 0, 0.72),
+      0 0 90px rgba(255, 198, 92, 0.07);
+  }
+
+  .studio-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 248px;
+    padding: 20px;
+    border-radius: 18px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    box-shadow: 0 20px 52px rgba(0, 0, 0, 0.56);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .studio-head {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .studio-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+
+  .studio-spec {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+
+  .studio-status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 36px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(4, 6, 16, 0.72);
+    border: 1px solid rgba(154, 167, 192, 0.18);
+    font-size: 12px;
+    color: var(--text-main);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--emerald);
+    flex-shrink: 0;
+  }
+
+  .studio-status.is-recording {
+    border-color: rgba(255, 82, 88, 0.58);
+    color: #ffd5d6;
+  }
+
+  .studio-status.is-recording .status-dot {
+    background: var(--crimson);
+    animation: rec-pulse 1s ease-in-out infinite;
+  }
+
+  .btn-record {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 46px;
+    padding: 0 16px;
+    border: 1px solid rgba(255, 200, 87, 0.65);
+    border-radius: 12px;
+    background: linear-gradient(135deg, #f0b643 0%, #ffd575 100%);
+    color: #101420;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: transform 0.14s ease, filter 0.14s ease, border-color 0.14s ease;
+  }
+
+  .btn-record:hover {
+    filter: brightness(1.06);
+  }
+
+  .btn-record:active {
+    transform: scale(0.98);
+  }
+
+  .btn-record:focus-visible,
+  .studio-btn:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  .btn-record.is-recording {
+    background: linear-gradient(135deg, #d93840 0%, #ff5c62 100%);
+    border-color: rgba(255, 160, 164, 0.72);
+    color: #fff6f6;
+  }
+
+  .rec-icon {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #c8282f;
+    flex-shrink: 0;
+  }
+
+  .btn-record.is-recording .rec-icon {
+    border-radius: 2px;
+    background: #fff6f6;
+  }
+
+  .studio-divider {
+    height: 1px;
+    background: rgba(154, 167, 192, 0.16);
+  }
+
+  .studio-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .studio-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(154, 167, 192, 0.2);
+    background: rgba(18, 24, 46, 0.56);
+    color: var(--text-main);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.14s ease, background 0.14s ease, transform 0.12s ease;
+  }
+
+  .studio-btn:hover {
+    border-color: rgba(255, 200, 87, 0.45);
+    background: rgba(26, 34, 62, 0.78);
+  }
+
+  .studio-btn:active {
+    transform: scale(0.985);
+  }
+
+  .studio-btn kbd {
+    margin-left: auto;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-muted);
+    background: rgba(4, 6, 16, 0.72);
+    border: 1px solid rgba(154, 167, 192, 0.22);
+  }
+
+  .studio-foot {
+    padding-top: 2px;
+  }
+
+  .studio-foot p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+}
+
+@keyframes rec-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-status.is-recording .status-dot {
+    animation: none;
+  }
+  .btn-record,
+  .studio-btn {
+    transition: none;
+  }
+}
